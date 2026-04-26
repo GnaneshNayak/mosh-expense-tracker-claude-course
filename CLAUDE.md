@@ -17,11 +17,17 @@ No test framework is configured.
 
 ## Architecture
 
-Single-component app — all state, logic, and UI lives in `src/App.jsx`. Entry point is `src/main.jsx` which renders `<App>` inside `<StrictMode>`.
+Entry point is `src/main.jsx` which renders `<App>` inside `<StrictMode>`. The app is split into four components:
+
+- **`App.jsx`** — Root component. Owns the `transactions` state array and passes it down to children.
+- **`Summary.jsx`** — Computes and displays total income, expenses, and balance from `transactions` prop.
+- **`TransactionForm.jsx`** — Owns form state (description, amount, type, category). Calls `onAddTransaction` callback to add new transactions.
+- **`TransactionList.jsx`** — Owns filter state (type, category). Filters and displays the transactions table.
+
+Categories are defined locally in both `TransactionForm` and `TransactionList`.
 
 ## Known Bugs
 
-- Transaction amounts are stored as strings. The `reduce` calls on lines 27-28 do string concatenation instead of numeric addition (missing `parseFloat`/`Number` conversion).
 - "Freelance Work" transaction is typed as `"expense"` but should be `"income"`.
 
 ## Lint Rules
