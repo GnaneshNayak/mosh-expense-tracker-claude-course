@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { formatINR } from './format';
-
-const categories = ["food", "housing", "utilities", "transport", "entertainment", "salary", "other"];
+import { CATEGORIES } from './categories';
 
 const dateFmt = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short' });
 
@@ -31,16 +30,16 @@ function TransactionList({ transactions, onDeleteTransaction }) {
               <option value="income">Income only</option>
               <option value="expense">Expense only</option>
             </select>
-            <span className="select-caret" aria-hidden>▾</span>
+            <span className="select-caret" aria-hidden="true">▾</span>
           </div>
           <div className="select-wrap select-wrap--sm">
             <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
               <option value="all">All categories</option>
-              {categories.map(cat => (
+              {CATEGORIES.map(cat => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
-            <span className="select-caret" aria-hidden>▾</span>
+            <span className="select-caret" aria-hidden="true">▾</span>
           </div>
         </div>
       </header>
@@ -50,8 +49,8 @@ function TransactionList({ transactions, onDeleteTransaction }) {
       ) : (
         <ul className="ledger">
           {filteredTransactions.map((t) => {
-            const dateObj = new Date(t.date);
-            const day = isNaN(dateObj) ? '' : dateFmt.format(dateObj);
+            const dateObj = t.date ? new Date(`${t.date}T00:00:00`) : null;
+            const day = dateObj && !isNaN(dateObj) ? dateFmt.format(dateObj) : '';
             return (
               <li key={t.id} className={`row row--${t.type}`}>
                 <span className="row-date">{day}</span>

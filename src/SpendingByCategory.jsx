@@ -47,7 +47,12 @@ function SpendingByCategory({ transactions }) {
               {top && <> · led by <em>{top.category}</em></>}
             </span>
           </div>
-          <ResponsiveContainer width="100%" height={240}>
+          <ResponsiveContainer
+            width="100%"
+            height={240}
+            role="img"
+            aria-label={`Spending by category bar chart. Total ${formatINR(grandTotal)} across ${data.length} categor${data.length === 1 ? 'y' : 'ies'}${top ? `, led by ${top.category} at ${formatINR(top.total)}` : ''}.`}
+          >
             <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
               <XAxis
                 dataKey="category"
