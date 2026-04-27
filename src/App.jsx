@@ -7,18 +7,18 @@ import SpendingByCategory from './SpendingByCategory'
 
 function App() {
   const [transactions, setTransactions] = useState([
-    { id: 1, description: "Salary", amount: 5000, type: "income", category: "salary", date: "2025-01-01" },
-    { id: 2, description: "Rent", amount: 1200, type: "expense", category: "housing", date: "2025-01-02" },
-    { id: 3, description: "Groceries", amount: 150, type: "expense", category: "food", date: "2025-01-03" },
-    { id: 4, description: "Freelance Work", amount: 800, type: "expense", category: "salary", date: "2025-01-05" },
-    { id: 5, description: "Electric Bill", amount: 95, type: "expense", category: "utilities", date: "2025-01-06" },
-    { id: 6, description: "Dinner Out", amount: 65, type: "expense", category: "food", date: "2025-01-07" },
-    { id: 7, description: "Gas", amount: 45, type: "expense", category: "transport", date: "2025-01-08" },
-    { id: 8, description: "Netflix", amount: 15, type: "expense", category: "entertainment", date: "2025-01-10" },
+    { id: 1, description: "Salary",         amount: 85000, type: "income",  category: "salary",        date: "2026-04-01" },
+    { id: 2, description: "Rent",           amount: 22000, type: "expense", category: "housing",       date: "2026-04-02" },
+    { id: 3, description: "Groceries",      amount:  4500, type: "expense", category: "food",          date: "2026-04-03" },
+    { id: 4, description: "Freelance Work", amount: 15000, type: "income",  category: "salary",        date: "2026-04-05" },
+    { id: 5, description: "Electric Bill",  amount:  2400, type: "expense", category: "utilities",     date: "2026-04-06" },
+    { id: 6, description: "Dinner Out",     amount:  1800, type: "expense", category: "food",          date: "2026-04-07" },
+    { id: 7, description: "Petrol",         amount:  1200, type: "expense", category: "transport",     date: "2026-04-08" },
+    { id: 8, description: "Netflix",        amount:   649, type: "expense", category: "entertainment", date: "2026-04-10" },
   ]);
 
   const handleAddTransaction = (transaction) => {
-    setTransactions([...transactions, transaction]);
+    setTransactions([transaction, ...transactions]);
   };
 
   const handleDeleteTransaction = (id) => {
@@ -27,13 +27,33 @@ function App() {
 
   return (
     <div className="app">
-      <h1>Finance Tracker</h1>
-      <p className="subtitle">Track your income and expenses</p>
+      <header className="masthead">
+        <div className="masthead-row">
+          <span className="masthead-mark">№ 04 — 2026</span>
+          <span className="masthead-mark">PRIVATE LEDGER · INR</span>
+        </div>
+        <h1 className="masthead-title">
+          The <em>Quiet</em> Ledger
+        </h1>
+        <p className="masthead-sub">
+          A measured account of income, outflow, and what remains —
+          <span className="masthead-sub-em"> kept in confidence.</span>
+        </p>
+      </header>
 
       <Summary transactions={transactions} />
-      <SpendingByCategory transactions={transactions} />
-      <TransactionForm onAddTransaction={handleAddTransaction} />
+
+      <div className="grid">
+        <SpendingByCategory transactions={transactions} />
+        <TransactionForm onAddTransaction={handleAddTransaction} />
+      </div>
+
       <TransactionList transactions={transactions} onDeleteTransaction={handleDeleteTransaction} />
+
+      <footer className="colophon">
+        <span>Set in Fraunces &amp; JetBrains Mono.</span>
+        <span>Figures in Indian Rupees. Lakhs &amp; crores grouping.</span>
+      </footer>
     </div>
   );
 }

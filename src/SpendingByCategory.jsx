@@ -1,6 +1,18 @@
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { formatINR, formatINRCompact } from './format';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#a4a4a4'];
+const PALETTE = ['#d4a24c', '#e07a5f', '#a48b6c', '#c98c5b', '#b6975a', '#8d6e4f', '#6f5a44'];
+
+function CustomTooltip({ active, payload }) {
+  if (!active || !payload || !payload.length) return null;
+  const { category, total } = payload[0].payload;
+  return (
+    <div className="tip">
+      <div className="tip-cat">{category}</div>
+      <div className="tip-val">{formatINR(total)}</div>
+    </div>
+  );
+}
 
 function SpendingByCategory({ transactions }) {
   const totalsByCategory = transactions
@@ -14,27 +26,53 @@ function SpendingByCategory({ transactions }) {
     .map(([category, total]) => ({ category, total }))
     .sort((a, b) => b.total - a.total);
 
+  const grandTotal = data.reduce((s, d) => s + d.total, 0);
+  const top = data[0];
+
   return (
-    <div className="chart-card">
-      <h2>Spending by Category</h2>
+    <section className="card chart-card">
+      <header className="card-head">
+        <span className="card-eyebrow">composition</span>
+        <h2 className="card-title">Where it <em>went</em></h2>
+      </header>
+
       {data.length === 0 ? (
-        <p className="chart-empty">No expenses to chart yet.</p>
+        <p className="empty">No expenses recorded yet.</p>
       ) : (
-        <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="category" />
-            <YAxis />
-            <Tooltip formatter={(value) => `$${value}`} />
-            <Bar dataKey="total">
-              {data.map((entry, index) => (
-                <Cell key={entry.category} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <>
+          <div className="chart-headline">
+            <span className="chart-headline-num">{formatINR(grandTotal)}</span>
+            <span className="chart-headline-sub">
+              across {data.length} categor{data.length === 1 ? 'y' : 'ies'}
+              {top && <> · led by <em>{top.category}</em></>}
+            </span>
+          </div>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <XAxis
+                dataKey="category"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#8d8473', fontSize: 11, fontFamily: 'JetBrains Mono', letterSpacing: 0.4 }}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#5e564a', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                tickFormatter={(v) => formatINRCompact(v)}
+                width={64}
+              />
+              <Tooltip cursor={{ fill: 'rgba(212, 162, 76, 0.06)' }} content={<CustomTooltip />} />
+              <Bar dataKey="total" radius={[3, 3, 0, 0]} maxBarSize={42}>
+                {data.map((entry, index) => (
+                  <Cell key={entry.category} fill={PALETTE[index % PALETTE.length]} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </>
       )}
-    </div>
+    </section>
   );
 }
 

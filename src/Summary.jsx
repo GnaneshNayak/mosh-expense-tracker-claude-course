@@ -1,3 +1,5 @@
+import { formatINR } from './format';
+
 function Summary({ transactions }) {
   const totalIncome = transactions
     .filter(t => t.type === "income")
@@ -8,22 +10,40 @@ function Summary({ transactions }) {
     .reduce((sum, t) => sum + Number(t.amount), 0);
 
   const balance = totalIncome - totalExpenses;
+  const savingsRate = totalIncome > 0 ? Math.round((balance / totalIncome) * 100) : 0;
 
   return (
-    <div className="summary">
-      <div className="summary-card">
-        <h3>Income</h3>
-        <p className="income-amount">${totalIncome}</p>
-      </div>
-      <div className="summary-card">
-        <h3>Expenses</h3>
-        <p className="expense-amount">${totalExpenses}</p>
-      </div>
-      <div className="summary-card">
-        <h3>Balance</h3>
-        <p className="balance-amount">${balance}</p>
-      </div>
-    </div>
+    <section className="summary">
+      <article className="stat stat--income">
+        <div className="stat-meta">
+          <span className="stat-index">i.</span>
+          <span className="stat-label">Inflow</span>
+        </div>
+        <div className="stat-value">{formatINR(totalIncome)}</div>
+        <div className="stat-foot">earnings, salary &amp; misc credits</div>
+      </article>
+
+      <article className="stat stat--expense">
+        <div className="stat-meta">
+          <span className="stat-index">ii.</span>
+          <span className="stat-label">Outflow</span>
+        </div>
+        <div className="stat-value">{formatINR(totalExpenses)}</div>
+        <div className="stat-foot">all debits across categories</div>
+      </article>
+
+      <article className="stat stat--balance">
+        <div className="stat-meta">
+          <span className="stat-index">iii.</span>
+          <span className="stat-label">Net Position</span>
+        </div>
+        <div className="stat-value">{formatINR(balance)}</div>
+        <div className="stat-foot">
+          {balance >= 0 ? 'in surplus' : 'in deficit'} · saving rate{' '}
+          <span className="stat-rate">{savingsRate}%</span>
+        </div>
+      </article>
+    </section>
   );
 }
 

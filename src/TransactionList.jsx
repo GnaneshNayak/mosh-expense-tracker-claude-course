@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { formatINR } from './format';
 
 const categories = ["food", "housing", "utilities", "transport", "entertainment", "salary", "other"];
+
+const dateFmt = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short' });
 
 function TransactionList({ transactions, onDeleteTransaction }) {
   const [filterType, setFilterType] = useState("all");
@@ -15,49 +18,66 @@ function TransactionList({ transactions, onDeleteTransaction }) {
   }
 
   return (
-    <div className="transactions">
-      <h2>Transactions</h2>
-      <div className="filters">
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
-          <option value="all">All Types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-        </select>
-        <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
-          <option value="all">All Categories</option>
-          {categories.map(cat => (
-            <option key={cat} value={cat}>{cat}</option>
-          ))}
-        </select>
-      </div>
+    <section className="card ledger-card">
+      <header className="card-head ledger-head">
+        <div>
+          <span className="card-eyebrow">ledger</span>
+          <h2 className="card-title">Recent <em>movements</em></h2>
+        </div>
+        <div className="ledger-filters">
+          <div className="select-wrap select-wrap--sm">
+            <select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
+              <option value="all">All types</option>
+              <option value="income">Income only</option>
+              <option value="expense">Expense only</option>
+            </select>
+            <span className="select-caret" aria-hidden>▾</span>
+          </div>
+          <div className="select-wrap select-wrap--sm">
+            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+              <option value="all">All categories</option>
+              {categories.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+            <span className="select-caret" aria-hidden>▾</span>
+          </div>
+        </div>
+      </header>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Category</th>
-            <th>Amount</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredTransactions.map(t => (
-            <tr key={t.id}>
-              <td>{t.date}</td>
-              <td>{t.description}</td>
-              <td>{t.category}</td>
-              <td className={t.type === "income" ? "income-amount" : "expense-amount"}>
-                {t.type === "income" ? "+" : "-"}${t.amount}
-              </td>
-              <td>
-                <button className="delete-btn" onClick={() => { if (window.confirm("Are you sure you want to delete this transaction?")) onDeleteTransaction(t.id); }}>Delete</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+      {filteredTransactions.length === 0 ? (
+        <p className="empty">Nothing recorded under this filter.</p>
+      ) : (
+        <ul className="ledger">
+          {filteredTransactions.map((t) => {
+            const dateObj = new Date(t.date);
+            const day = isNaN(dateObj) ? '' : dateFmt.format(dateObj);
+            return (
+              <li key={t.id} className={`row row--${t.type}`}>
+                <span className="row-date">{day}</span>
+                <span className="row-desc">
+                  <span className="row-desc-main">{t.description}</span>
+                  <span className="row-cat">{t.category}</span>
+                </span>
+                <span className={`row-amount row-amount--${t.type}`}>
+                  <span className="row-sign">{t.type === 'income' ? '+' : '−'}</span>
+                  {formatINR(t.amount)}
+                </span>
+                <button
+                  className="row-del"
+                  aria-label={`Delete ${t.description}`}
+                  onClick={() => {
+                    if (window.confirm(`Delete "${t.description}"?`)) onDeleteTransaction(t.id);
+                  }}
+                >
+                  ×
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
